@@ -1,3 +1,4 @@
+ # HTB Mentor
  IP:10.129.228.102
 
 nmap:
@@ -21,16 +22,16 @@ Service Info: Host: mentorquotes.htb; OS: Linux; CPE: cpe:/o:linux:linux_kernel
 
 looks like a fairly simple website not buttons that I can find initially
 
-![[Pasted image 20261217120834.png]]
+![](<images/Pasted image 20261217120834.png>)
 
 comparing 404 page to 0xdf's [website](https://0xdf.gitlab.io/cheatsheets/404#)
 
-![[Pasted image 20261217120944.png]]
+![](<images/Pasted image 20261217120944.png>)
 
 
 we can see that its running Flask as its web framework
 
-![[Pasted image 20261217121038.png]]
+![](<images/Pasted image 20261217121038.png>)
 
 
 initial fuzzing comes back empty we can fuzz for subdomains
@@ -64,7 +65,7 @@ hydra -P ~/Desktop/seclists/Discovery/SNMP/common-snmp-community-strings.txt 10.
 
 the community string will be shown as the password on the output but Im not sure if its actually a password, in the blog it is refered to as the community string and it can be either public or private
 
-![[Pasted image 20261217130045.png]]
+![](<images/Pasted image 20261217130045.png>)
 
 with the community string we can run snmpwalk now specifying the string, snmp version and ip and a dot a at the end
 
@@ -131,47 +132,47 @@ looking back at my fuzzing and after doing some research I noticed that I can ma
 ffuf -w /home/kali/Desktop/seclists/Discovery/Web-Content/raft-medium-directories.txt -u http://mentorquotes.htb -H 'Host: FUZZ.mentorquotes.htb' -fw 18 -mc all -fc 400
 ```
 
-![[Pasted image 20261217134919.png]]
+![](<images/Pasted image 20261217134919.png>)
 
 the reason why our initial fuzz didnt find it was because of the status code 404 we can filter for those using mc all or match code all, why is it 404, its because when we fuzz for subdomains and we use our internal DNS aka /etc/hosts, that subdomain will come back as 404 because it cant find it in our /etc/hosts or it can also be because of the structure of the page im not entirely sure but from now on I will be adding mc all to my subdomain fuzzing
 
-![[Pasted image 20261217135450.png]]
+![](<images/Pasted image 20261217135450.png>)
 
 
 we can take a further look on burpsuite and we see that the server: header is uvicorn which I believe is FastAPI
 
-![[Pasted image 20261217135614.png]]
+![](<images/Pasted image 20261217135614.png>)
 
 we can do some research on FastAPI and what to look for when we come across it and we see that we should have access to a /docs endpoint
 
-![[Pasted image 20261217140002.png]]
+![](<images/Pasted image 20261217140002.png>)
 
 
 looking at the docs we see that all the endpoints require authorization except for the sign up endpoint
 
 we can try and use it to sign up our own account:
 
-![[Pasted image 20261217140958.png]]
+![](<images/Pasted image 20261217140958.png>)
 
 
 now that we have a user created we can log in and see what happens
-![[Pasted image 20261217141320.png]]
+![](<images/Pasted image 20261217141320.png>)
 
 
 looks like we get  jwt token we can try and crack it see if it contains its secrets but that doesnt give is much information
 
 we can check if we can now access /users
 
-![[Pasted image 20261217141646.png]]
+![](<images/Pasted image 20261217141646.png>)
 
 we can look at it in burp and see that the page is just completely ignoring our token and not even adding it to the request body
 
-![[Pasted image 20261217141811.png]]
+![](<images/Pasted image 20261217141811.png>)
 
 
 we can add the header manually and it looks like now we need to be admin
 
-![[Pasted image 20261217141905.png]]
+![](<images/Pasted image 20261217141905.png>)
 
 so now we gotta find a way to get admin or access to james
 
@@ -186,18 +187,18 @@ python3 snmpbrute.py --target 10.129.228.102 --port 161 -f ~/Desktop/seclists/Di
 
 and we can see that we get another community string that we can use to enumerate
 
-![[Pasted image 20261217145157.png]]
+![](<images/Pasted image 20261217145157.png>)
 
 we can run snmpwalk with that community string and the output is extremely long so I wont add it here
 
 but doing some reading and using AI because I genuanly have no idea what Im looking at we are able to find the following:
 
-![[Pasted image 20261217150957.png]]
+![](<images/Pasted image 20261217150957.png>)
 
 that is a login.py script running and if we look at the parameter line that looks like it might be a password, we can test that and see if its james password on the api web
 
 
-![[Pasted image 20261217151146.png]]
+![](<images/Pasted image 20261217151146.png>)
 
 and now we have control over james with his creds
 
@@ -207,7 +208,7 @@ what we can do with that is now we can use his token to access the rest of the a
 
 with james token we can see whats inside the admin endpoint
 
-![[Pasted image 20261217151403.png]]
+![](<images/Pasted image 20261217151403.png>)
 
 we can also enumate the users
 
@@ -224,27 +225,27 @@ now that we know all the users we can go back to the admin and keep pocking at i
 
 it takes a post request and we can give it a empty json body to see what it wants
 
-![[Pasted image 20261217153751.png]]
+![](<images/Pasted image 20261217153751.png>)
 
 we see that it wants a body and a path, this could be our way in
 
 we can try to give it an empty body and for path we can do /etc/passwd see if it inputs it back to us
 
-![[Pasted image 20261217153856.png]]
+![](<images/Pasted image 20261217153856.png>)
 
 but no, its making a back up so thats backing /etc/passwd somewhere
 
 we can test some command injection in the path
 
-![[Pasted image 20261217154311.png]]
+![](<images/Pasted image 20261217154311.png>)
 
 we get no output back but we can try and ping ourselves to see if it is running the commands but we just dont get output back on the body, we can run tcpdump on the HTB interface then run the following command on the body
 
-![[Pasted image 20261217154501.png]]
+![](<images/Pasted image 20261217154501.png>)
 
 and we can see that we in fact have command execution
 
-![[Pasted image 20261217154531.png]]
+![](<images/Pasted image 20261217154531.png>)
 
 but running a bash revshell doesnt work, we know we have RCE but bash must not be installed that most likely means we are in a docker
 
@@ -252,13 +253,13 @@ we know python is installed from the snmp enumeration so we can get a python rev
 
 and we get a very weird and wonky shell
 
-![[Pasted image 20261217161715.png]]
+![](<images/Pasted image 20261217161715.png>)
 
 for some reason its adding characters to my line after every command I have no idea how to fix that
 
 
 weirdly enough user flag is in here
-![[Pasted image 20261217162216.png]]
+![](<images/Pasted image 20261217162216.png>)
 
 
 doing some enumerations looking for leaked credentials we can see there is a db.py
@@ -305,27 +306,27 @@ database = Database(DATABASE_URL)
 
 from it we can see a different ip is running a postgress database with defaul creds of postgress:postgress, the complicated this is that we dont have any tools too access this remote db, what we can do to get around this is use chisel
 
-![[Pasted image 20261217165200.png]]
+![](<images/Pasted image 20261217165200.png>)
 
 and now we can access it and see whats going on in here doing some poking around we can see the database for  the mentorquotes and we can list the users and the service acc password
 
-![[Pasted image 20261217165844.png]]
+![](<images/Pasted image 20261217165844.png>)
 
 we can take that hash and crack it, we can use hashcat or like crackstation I did in crackstation
 
-![[Pasted image 20261217165929.png]]
+![](<images/Pasted image 20261217165929.png>)
 
 
 and we can take control of the svc account
 
-![[Pasted image 20261217170042.png]] 
+![](<images/Pasted image 20261217170042.png>) 
 
 and we move to root now
 
 
 ## Privesc
 
-![[Pasted image 20261217170201.png]]
+![](<images/Pasted image 20261217170201.png>)
 
 no sudo unfortunetly
 
@@ -333,17 +334,17 @@ but we do see that james is a user here as well we can try to see if the passwor
 
 and its not 
 
-![[Pasted image 20261217170502.png]]
+![](<images/Pasted image 20261217170502.png>)
 
 
 
 we can take a look at ss, there are some ports that might interest us
 
-![[Pasted image 20261217170716.png]]
+![](<images/Pasted image 20261217170716.png>)
 
 we can also run linpeas to try and give us some clue of what we are looking for and linpeas points out the way forward for us
 
-![[Pasted image 20261217173856.png]]
+![](<images/Pasted image 20261217173856.png>)
 
 in the linpeas out we can see the createUser with the password for
 
@@ -352,13 +353,13 @@ SuperSecurePassword123__
 and by process of elimination we have one more user to compromise before root so this has to be his password and fact it is.
 
 
-![[Pasted image 20261217172928.png]]
+![](<images/Pasted image 20261217172928.png>)
 
 we can go for root now and its very simple because james can run sh with sudo privilages
 
-![[Pasted image 20261217173134.png]]
+![](<images/Pasted image 20261217173134.png>)
 
 just run sudo sh and we control root
 
-![[Pasted image 20261217173302.png]]
+![](<images/Pasted image 20261217173302.png>)
 
