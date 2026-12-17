@@ -1,6 +1,9 @@
 IP: 10.129.231.240
+
+
 nmap output:
 
+```
 Starting Nmap 7.991 ( https://nmap.org ) at 2026-12-03 13:10 -0500
 Nmap scan report for 10.129.231.240
 Host is up, received echo-reply ttl 63 (0.052s latency).
@@ -18,11 +21,11 @@ Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
 
 Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
 Nmap done: 1 IP address (1 host up) scanned in 8.98 seconds
+```
 
 
 
-
-![[Pasted image 20261203131903.png]]
+![](<images/Pasted image 20261203131903.png>)
 
 
 this is going to some sort of python jail bypass
@@ -38,7 +41,7 @@ using the following command
 print([].__class__.__base__.__subclasses__())
 ```
 
-![[Pasted image 20261203134428.png]]
+![](<images/Pasted image 20261203134428.png>)
 
 
 
@@ -51,7 +54,7 @@ for c in [].__class__.__base__.__subclasses__():
 
 we can modify the subclasses output to all lower cases
 
-![[Pasted image 20261203134640.png]]
+![](<images/Pasted image 20261203134640.png>)
 
 
 using that we can force the backend to exposes which libraries are active that we can get a RCE from
@@ -76,7 +79,7 @@ for c in [].__class__.__base__.__subclasses__():
     i+=1
 ```
 
-![[Pasted image 20261203135532.png]]
+![](<images/Pasted image 20261203135532.png>)
 
 
 researching proper syntax for popen we can run some arbitrary commands the following way
@@ -89,7 +92,7 @@ cheap way to check is with the following command
 
 this command is able to ping our attacker machine
 
-![[Screenshot 2026-12-03 140058.png]]
+![](<images/Screenshot 2026-12-03 140058.png>)
 
 we can turn this into a simple rce, good practice would be to base64 encode the payload but we'll try it normal see if it filters it
 
@@ -120,12 +123,12 @@ that secret key is usefull if the database was encrypted but we find out that it
 
 checking out the home directory we can see that our target is martin so we crack his hash
 
-![[Pasted image 20261203142954.png]]
+![](<images/Pasted image 20261203142954.png>)
 
 
 
 
-![[Pasted image 20261203143043.png]]
+![](<images/Pasted image 20261203143043.png>)
 
 
 and with that we are martin now and we move to priv escing to root
@@ -135,7 +138,7 @@ and with that we are martin now and we move to priv escing to root
 
 running sudo -l we can see what martin is allowed to run sudo as 
 
-![[Pasted image 20261203143239.png]]
+![](<images/Pasted image 20261203143239.png>)
 
 
 calling the script without any arguments we can try and figure our what its doing

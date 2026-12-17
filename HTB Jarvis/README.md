@@ -2,27 +2,27 @@
 IP: 10.129.229.137
 
 nmap: 
-![[Pasted image 20261215172629.png]]
+![](<images/Pasted image 20261215172629.png>)
 
 
 ## website
 
-![[Pasted image 20261215172734.png]]
+![](<images/Pasted image 20261215172734.png>)
 
-![[Pasted image 20261215172757.png]]
+![](<images/Pasted image 20261215172757.png>)
 
 interesting web on port 64999
 
 
 we can run some fuzzing and find a phpmyadmin endpoint 
 
-![[Pasted image 20261215173621.png]]
+![](<images/Pasted image 20261215173621.png>)
 
-![[Pasted image 20261215173630.png]]
+![](<images/Pasted image 20261215173630.png>)
 
 attempting some defualt passwords we can see that the error tells us its a mysql database 
 
-![[Pasted image 20261215173722.png]]
+![](<images/Pasted image 20261215173722.png>)
 
 
 
@@ -30,19 +30,19 @@ we an use sqlmap to check if its vulnerable to sql injection
 
 we can also test that the room.php?cod= is vulnerable to sqlinjection
 
-![[Pasted image 20261215180034.png]]
+![](<images/Pasted image 20261215180034.png>)
 
 with the union SQL injection we can use sqlmap to dump the database
 
 we can use --dbs to look at the databases
 
-![[Pasted image 20261215180329.png]]
+![](<images/Pasted image 20261215180329.png>)
 
 notes: stay away from -a on sqlmap
 
 dumping the entire database we can see that sqlmap found and cracked the password for user DBadmin
 
-![[Pasted image 20261215180735.png]]
+![](<images/Pasted image 20261215180735.png>)
 
 DBadmin:imissyou
 
@@ -61,7 +61,7 @@ sqlmap -u 'http://supersecurehotel.htb/room.php?cod=4*' --dbms=mysql --technique
 ```
 
 we log in now as DB admin
-![[Pasted image 20261215181515.png]]
+![](<images/Pasted image 20261215181515.png>)
 
 we can also throw a hailmary and see if we get a shell with sqlmap using the following command
 
@@ -74,13 +74,13 @@ and we actually manage do get one
 
 we only have a os-shell with sqlmap and that shell is known to be clunky so we hit our own listener and upgrate to a realy tty
 
-![[Pasted image 20261215182524.png]]
+![](<images/Pasted image 20261215182524.png>)
 
 I ls -la home and we see our target pepper
 
 run a basic enum we can see that we can run the following script as pepper 
 
-![[Pasted image 20261215182615.png]]
+![](<images/Pasted image 20261215182615.png>)
 
 
 examining the script we can see that the ping command is running a os.system but it has a forbidden character list so we can get a shell by calling bash directly
@@ -98,18 +98,18 @@ def exec_ping():
 
 but this script is missing one character and its $ so what we can do is create a shell.sh in temp and when running the script call $(bash /tmp/shell.sh) and get a shell as pepper
 
-![[Pasted image 20261215184639.png]]
+![](<images/Pasted image 20261215184639.png>)
 
 we can now create ssh keys and get a ssh connection as pepper and get the user flag
 
-![[Pasted image 20261215185008.png]]
+![](<images/Pasted image 20261215185008.png>)
 
 
 ## Privesc
 
 using find we can find something interesting
 
-![[Pasted image 20261215190129.png]]
+![](<images/Pasted image 20261215190129.png>)
 
 looking at the binaries, we can leverage systemctl with a setuid
 
@@ -139,4 +139,4 @@ the way I understand what thats doing is creates a tempfile in /tmp, then create
 uid=1000(pepper) gid=1000(pepper) euid=0(root) egid=0(root) groups=0(root),1000(pepper)
 ```
 
-![[Pasted image 20261215191601.png]]
+![](<images/Pasted image 20261215191601.png>)

@@ -2,21 +2,21 @@ IP: 10.129.151.3
 
 nmap:
 
-![[Pasted image 20261216133003.png]]
+![](<images/Pasted image 20261216133003.png>)
 
 
 
 website:
 
-![[Pasted image 20261216134405.png]]
+![](<images/Pasted image 20261216134405.png>)
 
-![[Pasted image 20261216134549.png]]
+![](<images/Pasted image 20261216134549.png>)
 
 
 
 the initial website is vulnerable to a LFI vulnerabilty
 
-![[Pasted image 20261216141545.png]]
+![](<images/Pasted image 20261216141545.png>)
 
 looking at the tomcat webserver we see a interesting file at /etc/tomcat9/tomcat-users.xml
 
@@ -30,7 +30,7 @@ after a lot of research and watching videos we can find the tomcat-users.xml con
 
 and we get the managers password 
 
-![[Pasted image 20261216151703.png]]
+![](<images/Pasted image 20261216151703.png>)
 
 tomcat:$3cureP4s5w0rd123!
 
@@ -54,25 +54,25 @@ curl -v -u tomcat:'$3cureP4s5w0rd123!' --upload-file shell.war "http://megahosti
 
 and we can just navigate to /myapp to trigger it and get a shell as tomcat
 
-![[Pasted image 20261216153657.png]]
+![](<images/Pasted image 20261216153657.png>)
 
 
 doing some enumeration we can find a backup zip file made by our target user in /var/www/html/files
 
-![[Pasted image 20261216154635.png]]
+![](<images/Pasted image 20261216154635.png>)
 
 
 we can download that file and see that its password protected, we can crack that password easily with john and see whats inside
 
-![[Pasted image 20261216154810.png]]
+![](<images/Pasted image 20261216154810.png>)
 
 the zip file has nothing for us but as a hail mary we can try that password as the user
 
-![[Pasted image 20261216155054.png]]
+![](<images/Pasted image 20261216155054.png>)
 
 ssh looks like its only allowed using ssh keys so we can try su - ash in out revshell and we can log in as ash and grab user flag
 
-![[Pasted image 20261216155143.png]]
+![](<images/Pasted image 20261216155143.png>)
 
 
 ## Privesc
@@ -81,7 +81,7 @@ ssh looks like its only allowed using ssh keys so we can try su - ash in out rev
 no sudo
 we can look at ash's groups and we see that she's part of some interesting groups
 
-![[Pasted image 20261216155639.png]]
+![](<images/Pasted image 20261216155639.png>)
 
 doing some research we can see that we can leverage the lxd group to mount an image and take root control
 
@@ -108,7 +108,7 @@ lxc image import incus.tar.xz rootfs.squashfs --alias alpine
 lxc image list
 ```
 
-![[Pasted image 20261216161656.png]]
+![](<images/Pasted image 20261216161656.png>)
 
 
 if we attempt to create a container and we get the following error
@@ -120,7 +120,7 @@ Error: No storage pool found. Please create a new storage pool
 
 we can run lxd init and set up a default storage pool then run it again
 
-![[Pasted image 20261216162046.png]]
+![](<images/Pasted image 20261216162046.png>)
 
 once created we can mount it root with the following command
 
@@ -138,11 +138,11 @@ lxc start privesc
 once the container is started we can take full control of root in 2 ways that I know
 
 1: execute the container and inside /mnt/root we will have full control of the machine
-![[Pasted image 20261216163032.png]]
+![](<images/Pasted image 20261216163032.png>)
 
 we can then go to root and add our own ssh key to the authorized_keys of root and we'll have full persistant control of root
 
-![[Pasted image 20261216162932.png]]
+![](<images/Pasted image 20261216162932.png>)
 
 Path 2:
 
@@ -161,4 +161,4 @@ once that root bash is in place we can run:
 
 and we get control of root
 
-![[Pasted image 20261216163454.png]]
+![](<images/Pasted image 20261216163454.png>)
