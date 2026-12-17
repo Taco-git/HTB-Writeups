@@ -1,2 +1,29 @@
-# htb-writeups
-My walkthroughs of retired HTB machines. Enumeration, exploitation, privilege escalation, and the reasoning behind each step.
+HTB Writeups
+
+Walkthroughs of retired Hack The Box machines I've rooted — focused on the reasoning behind each step: enumeration, foothold, and privilege escalation, not just the commands.
+
+Each box has its own folder with a full writeup and screenshots. Only retired machines are published here, per HTB's policy.
+
+Part of my cybersecurity portfolio. I'm working toward red teaming and security research — see my other repos for offensive tooling and vulnerability research projects.
+
+Machines
+Machine	OS	Foothold	Privilege Escalation
+Authority	Windows / AD	SMB null session, PWM LDAP passback	ADCS ESC1 + PassTheCert
+Fluffy	Windows / AD	CVE-2025-24071 (NTLM leak), hash cracking	Shadow credentials, ADCS ESC16
+Codify	Linux	vm2 sandbox escape (RCE)	Weak sudo backup script (password glob)
+Code	Linux	Python jail / sandbox escape	backy.sh path-traversal sanitization bypass
+Usage	Linux	Blind SQLi, laravel-admin file upload	7za wildcard (@file) arbitrary read
+cozyhosting	Linux	Spring Boot actuator → command injection	sudo ssh ProxyCommand (GTFOBins)
+Jarvis	Linux	SQLi → sqlmap --os-shell	sudo script command injection, systemctl SUID
+Tabby	Linux	LFI → Tomcat manager WAR deploy	lxd group container mount
+Keeper	Linux	Default RT creds	KeePass dump (CVE-2023-32784), PuTTY key
+Knife	Linux	PHP 8.1.0-dev backdoor RCE	sudo knife exec (GTFOBins)
+Sunday	Solaris	finger user enum, weak creds	/etc/shadow backup, sudo wget --use-askpass
+Poison	FreeBSD	LFI, layered base64 decode	VNC password reuse via SSH tunnel
+Skills demonstrated
+Active Directory: ADCS abuse (ESC1/ESC16), shadow credentials, PassTheCert, Kerberoasting, BloodHound
+Web exploitation: SQL injection, LFI, file upload, SSTI/sandbox escapes, command injection
+Linux privesc: sudo misconfigurations, GTFOBins, SUID binaries, wildcard injection, group abuse (lxd)
+Tooling: nxc/CrackMapExec, Impacket, Certipy, BloodHound, sqlmap, hashcat/John, Burp Suite
+
+Writeups are my own work. Techniques reference public resources (HackTricks, GTFOBins, 0xdf) where noted in each writeup.
