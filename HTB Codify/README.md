@@ -96,6 +96,7 @@ because of the structure of the code and how it handles the root password we can
 ![](<images/Pasted image 20261214213732.png>)
 
 and with that we can su - to root and grab the flag
+
 ![](<images/Pasted image 20261214213814.png>)
 
 
