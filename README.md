@@ -23,6 +23,7 @@ Each box has its own folder with a full writeup and screenshots. Only **retired*
 | [Sunday](HTB%20Sunday) | Solaris | `finger` user enum, weak creds | `/etc/shadow` backup, `sudo wget --use-askpass` |
 | [Poison](HTB%20Poison) | FreeBSD | LFI, layered base64 decode | VNC password reuse via SSH tunnel |
 | [Devvortex](HTB%20Devvortex) | Linux | Joomla Info disclosure > RCE | apport-cli sudo abuse |
+| [Mentor](HTB%20Mentor) | Linux | SNMP exposed credentials > /backup RCE | docker escape > sudo sh binary abuse |
 
 ## Skills demonstrated
 
