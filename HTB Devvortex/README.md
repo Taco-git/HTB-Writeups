@@ -1,8 +1,5 @@
 # HTB Devvortex
 
-
-![](<images/Screenshot 2026-12-17 194115.png>)
-
 IP: 10.129.152.110
 
 nmap:
