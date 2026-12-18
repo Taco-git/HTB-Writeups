@@ -22,7 +22,7 @@ Each box has its own folder with a full writeup and screenshots. Only **retired*
 | [Knife](HTB%20Knife) | Linux | PHP 8.1.0-dev backdoor RCE | `sudo knife exec` (GTFOBins) |
 | [Sunday](HTB%20Sunday) | Solaris | `finger` user enum, weak creds | `/etc/shadow` backup, `sudo wget --use-askpass` |
 | [Poison](HTB%20Poison) | FreeBSD | LFI, layered base64 decode | VNC password reuse via SSH tunnel |
-| [Devvortex](HTB%20devvortex) | Linux | Joomla Info disclosure > RCE | apport-cli sudo abuse |
+| [Devvortex](HTB%20Devvortex) | Linux | Joomla Info disclosure > RCE | apport-cli sudo abuse |
 
 ## Skills demonstrated
 
