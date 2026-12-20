@@ -16,67 +16,67 @@ Service Info: Host: 127.0.0.1; OS: Linux; CPE: cpe:/o:linux:linux_kernel
 
 ## Website
 
-![[Pasted image 20261220155342.png]]
+![](<images/Pasted image 20261220155342.png>)
 
 we can do some fuzzing to find some endpoints
 
 
-![[Pasted image 20261220155430.png]]
+![](<images/Pasted image 20261220155430.png>)
 
 something very interesting is this upload torrent webpage, normally this would be gated by a login page but we can create an account to easily access it.
 
 
-![[Pasted image 20261220155523.png]]
+![](<images/Pasted image 20261220155523.png>)
 
 looking at the url we can see that the page takes php
 
-![[Pasted image 20261220155701.png]]
+![](<images/Pasted image 20261220155701.png>)
 
 we can try to upload a php cmd file and see if we can 
 
-![[Pasted image 20261220155859.png]]
+![](<images/Pasted image 20261220155859.png>)
 
 it blocks us at first but we can capture the upload on burp and see what its doing
 
 
-![[Pasted image 20261220160128.png]]
+![](<images/Pasted image 20261220160128.png>)
 
 its a fairly simple upload request, we can try and change the content-type see if thats santized that doesnt work but I think I know why
 
-![[Pasted image 20261220160608.png]]
+![](<images/Pasted image 20261220160608.png>)
 
 
 we can try to rename our payload from cmd.php to cmd.png.php and then modify the content type and see if that works but it doesnt, after doing some testing the attack chain has a bit more steps than that, first we have to upload a .torrent file that we own, doesnt have to contain anything
 
-![[Pasted image 20261220161822.png]]
+![](<images/Pasted image 20261220161822.png>)
 
 
 once thats uploaded we can to the steps we were trying to in the dialog box to edit the torrent
 
-![[Pasted image 20261220161923.png]]
+![](<images/Pasted image 20261220161923.png>)
 
 
 same chain, upload a cmd.png.php, capture the request on burp and change the content type to image/png, refresh and you can get the link to the picture on to get command execution
 
-![[Pasted image 20261220162046.png]]
+![](<images/Pasted image 20261220162046.png>)
 
 
 I personally changed the script from a cmd one to an actual shell because getting a bash script to work in the url line is a pain in the ass and we can land a shell as www-data
 
 
-![[Pasted image 20261220162422.png]]
+![](<images/Pasted image 20261220162422.png>)
 
 
 ## Privesc
 
 our target:
 
-![[Pasted image 20261220162506.png]]
+![](<images/Pasted image 20261220162506.png>)
 
 
 doing some poking around we can find credentials to the database
 
-![[Pasted image 20261220162941.png]]
+![](<images/Pasted image 20261220162941.png>)
 
 
 ```
@@ -85,19 +85,19 @@ torrent:SuperSecret!!
 
 the database only has our credentials and the Admins which 
 
-![[Pasted image 20261220163539.png]]
+![](<images/Pasted image 20261220163539.png>)
 
 which cant be cracked with hashcat or crackstation
 
 doing some more digging we can actually read the user flag as www-data which is unusual 
 
-![[Pasted image 20261220164506.png]]
+![](<images/Pasted image 20261220164506.png>)
 
 
 after doing some digging and testing I found that i was shooting myself in the foot for this privesc, the intended path for the privesc in this box is to exploit a outdated Linux PAM by tampering with the MOTD, a simple script we can use we can find it in exploit db, thats the one I ran
 after doing some digging and testing I found that i was shooting myself in the foot for this privesc, the intended path for the privesc in this box is to exploit a outdated Linux PAM by tampering with the MOTD, a simple script we can use we can find it in exploit db, thats the one I ran
 
-![[Pasted image 20261220173243.png]]
+![](<images/Pasted image 20261220173243.png>)
 
 
 as far as I understand it the problem I faced was that my interactive shell needs to have a umask of 0022, this is because the script creates a .ssh directory in the $HOME directory of www-data, then it takes over /etc/passwd and /etc/shadow and creates a toor user which has roots uid of 0, once the toor user is created it will prompt you to input the password of toor and boom you're root, box is done.
