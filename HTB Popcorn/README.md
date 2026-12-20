@@ -95,7 +95,7 @@ doing some more digging we can actually read the user flag as www-data which is 
 
 
 after doing some digging and testing I found that i was shooting myself in the foot for this privesc, the intended path for the privesc in this box is to exploit a outdated Linux PAM by tampering with the MOTD, a simple script we can use we can find it in exploit db, thats the one I ran
-after doing some digging and testing I found that i was shooting myself in the foot for this privesc, the intended path for the privesc in this box is to exploit a outdated Linux PAM by tampering with the MOTD, a simple script we can use we can find it in exploit db, thats the one I ran
+
 
 ![](<images/Pasted image 20261220173243.png>)
 
