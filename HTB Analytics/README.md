@@ -17,27 +17,29 @@ Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
 
 # Web
 
-![[Pasted image 20261221151723.png]]![[Pasted image 20261221151734.png]]
+![](<images/Pasted image 20261221151723.png>)
+
+![](<images/Pasted image 20261221151734.png>)
 
 we can find new subdomain when we click on the login button
 
-![[Pasted image 20261221151858.png]]
+![](<images/Pasted image 20261221151858.png>)
 
 
 we can do some research on metabase and find that it had a rce public when the box was released back in 2023
 
-![[Pasted image 20261221152047.png]]
+![](<images/Pasted image 20261221152047.png>)
 
 from the AI overview we can see that the RCE is caused because a api directory leaking data
 
 we can query the /api/session/properties and see that in fact we have this vulnerability in play
 
-![[Pasted image 20261221152512.png]]
+![](<images/Pasted image 20261221152512.png>)
 
 
 we are looking for a setup token so we can quickly search it and we can find it pretty easily
 
-![[Pasted image 20261221152650.png]]
+![](<images/Pasted image 20261221152650.png>)
 
 ```
 token:249fa03d-fd94-4d5b-b94f-b4ebf3df681f
@@ -85,12 +87,12 @@ what that payload essentially does is creating a database entry that makes a web
 
 we land a shell as metabase and what looks like a docker container
 
-![[Pasted image 20261221155355.png]]
+![](<images/Pasted image 20261221155355.png>)
 
 
 doing some basic enumeration we can see the env file leaks credentials for a metalytics user
 
-![[Pasted image 20261221155613.png]]
+![](<images/Pasted image 20261221155613.png>)
 
 
 ```
@@ -101,16 +103,16 @@ from here we have two things we can do, in the root directory of the container, 
 
 since there are no sql tools on the container I lean more towards the ssh idea and fact they are valid credentials
 
-![[Pasted image 20261221155910.png]]
+![](<images/Pasted image 20261221155910.png>)
 
 # Privesc
 
 
 no quick win for privesc since we got no sudo 
 
-![[Pasted image 20261221160021.png]]
+![](<images/Pasted image 20261221160021.png>)
 
-![[Pasted image 20261221160111.png]]
+![](<images/Pasted image 20261221160111.png>)
 
 no root processes we can leverage
 
@@ -129,4 +131,4 @@ I have to say the fact that you can get such complicated exploit down to just a 
 
 blog: https://www.crowdstrike.com/en-us/blog/crowdstrike-discovers-new-container-exploit/
 
-![[Pasted image 20261221162304.png]]
+![](<images/Pasted image 20261221162304.png>)
