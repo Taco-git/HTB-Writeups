@@ -110,21 +110,21 @@ Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
 
 the website initially asks us for login creds can see that it has default creds of admin:admin
 
-![[Pasted image 20261221134343.png]]
+![](<images/Pasted image 20261221134343.png>)
 
 we can see that web server is running ActiveMQ and the version of 5.15.15, which has a unauth RCE we can attempt to leverage this exploit and see if we get a session
 
-![[Pasted image 20261221134610.png]]
+![](<images/Pasted image 20261221134610.png>)
 
 a msfconsole module does exist for this exploit but thats not fun... we have to learn here
 
 reading from various poc's and activeMQ own website we can gather that the broker in port 61616 in version 5.15.5 ships with a vulnerable dependency which allows attackers to upload malicious xml files and have the server execute them
 
-![[Pasted image 20261221135917.png]]
+![](<images/Pasted image 20261221135917.png>)
 
 since this exploit relies on doing deserialization vulnerabilty to achieve RCE and upload the malicious xml, we are better off doing it with metasploit and get shell there
 
-![[Pasted image 20261221142612.png]]
+![](<images/Pasted image 20261221142612.png>)
 
 I personally work better when im not using a meterpreter, so I used the metasploit shell to connect back to me and get a regular revshell on the box, even better activemq is the only user in the box so we can get a ssh shell which is more stable and easier to work with, we just creata a .ssh folder and add our pub key
 
@@ -132,17 +132,17 @@ I personally work better when im not using a meterpreter, so I used the metasplo
 
 privesc looks like it might be somewhat simple, activemq can run a nginx as root on the box and we can see if there is a way to get a root shell with this on GTFObins
 
-![[Pasted image 20261221142958.png]]
+![](<images/Pasted image 20261221142958.png>)
 
 reading GTFObins it looks like we can have nginx load a malicious library which can spawn a shell as root
 
-![[Pasted image 20261221143423.png]]
+![](<images/Pasted image 20261221143423.png>)
 
 so im not the most knowledgeable in c code, but apparently the code in GTFObins is old, and compiling it on my vm was impossible, so I used AI to rewrite it for me and we get this new code
 
-![[Pasted image 20261221145210.png]]
+![](<images/Pasted image 20261221145210.png>)
 
 once we can compile it, all we have to do upload it to the box and load the library to get a root shell and finish the box
 
-![[Pasted image 20261221145330.png]]
+![](<images/Pasted image 20261221145330.png>)
 
