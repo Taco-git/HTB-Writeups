@@ -19,43 +19,43 @@ Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
 
 # Website
 
-![[Pasted image 20261222181157.png]]
+![](<images/Pasted image 20261222181157.png>)
 
 fairly simple website, from fuzzing we can find directory /dev but its empty for us right now, from this website we can try a couple of things, as we can see that its asking us to input a web domain to check if its up, we can start a python server and see if it'll reach us and it does
 
 
-![[Pasted image 20261222182005.png]]
+![](<images/Pasted image 20261222182005.png>)
 
 i tried giving it a cmd.php and see if we possibly had file upload but doesn't look like it, with the debug mode on it just spits out the http response back to us, going back to fuzzing we can fuzz for subdomains and we can find dev.siteisup.htb
 
-![[Pasted image 20261222182147.png]]
+![](<images/Pasted image 20261222182147.png>)
 
-![[Pasted image 20261222182209.png]]
+![](<images/Pasted image 20261222182209.png>)
 
 it looks like all we have to work with is just the main website, we can check if theres XSS on the main website but we dont and we get a funny message.
 
-![[Pasted image 20261222182355.png]]
+![](<images/Pasted image 20261222182355.png>)
 
 
 doing more enumeration we can see that the /dev has some interesting directories
 
-![[Pasted image 20261222183313.png]]
+![](<images/Pasted image 20261222183313.png>)
 
 its a bad screenshot but we can see that its exposing a .git directory, we can navigate to it and see what we can find 
 
-![[Pasted image 20261222183437.png]]
+![](<images/Pasted image 20261222183437.png>)
 
 just by clicking around I wasnt able to find anything useful but we can use a tool called git-dumper to dump the .git directory and see if we get more stuff, I dont think so but we can still try, and we actually did miss a file just from clicking around, git-dumper dumped a .htaccess file.
 
-![[Pasted image 20261222184512.png]]
+![](<images/Pasted image 20261222184512.png>)
 
 from it, its telling use how we can access the dev subdomain we need the special header 'only4dev'
 
-![[Pasted image 20261222184707.png]]
+![](<images/Pasted image 20261222184707.png>)
 
 we can intercept the request on burp and add the header ourselves
 
-![[Pasted image 20261222184843.png]]
+![](<images/Pasted image 20261222184843.png>)
 
 we see that we got a file upload, and looking back at the .git dump we can actually see the code that handles this upload we can read it and find how we can take advantage of it.
 
@@ -114,17 +114,17 @@ to exploit these vulnerabilities is fairly simple, we need 2 files our shell fil
 zip -0 pwned.jpg shell.php urls.txt
 ```
 
-![[Pasted image 20261222194612.png]]
+![](<images/Pasted image 20261222194612.png>)
 
 we can upload it, then navigate to the /uploads directory to find our file
 
-![[Pasted image 20261222194657.png]]
+![](<images/Pasted image 20261222194657.png>)
 
 we then need to grab that md5 hash and use the LFI vulnerability to execute our payload and get a shell
 
-![[Pasted image 20261222195226.png]]
+![](<images/Pasted image 20261222195226.png>)
 
-![[Pasted image 20261222195334.png]]
+![](<images/Pasted image 20261222195334.png>)
 
 
 Privesc
@@ -152,14 +152,14 @@ payload:
 __import__('os').system('/bin/bash')
 ```
 
-![[Pasted image 20261222205657.png]]
+![](<images/Pasted image 20261222205657.png>)
 
 now we move to take control of root.
 
 
 and we get a easy win by running sudo -l and we can see what our user can run as root
 
-![[Pasted image 20261222210423.png]]
+![](<images/Pasted image 20261222210423.png>)
 
 we can read the script and see how can exploit it.
 
@@ -176,7 +176,7 @@ if __name__ == '__main__':
 
 doing some research we can actually see that GTFObins has a way we can exploit this script
 
-![[Pasted image 20261222210943.png]]
+![](<images/Pasted image 20261222210943.png>)
 
 this is a fairly simple exploit all we have to do is create malicious python scripts and have the easy install execute it for us as root
 
@@ -191,6 +191,6 @@ sudo /usr/local/bin/easy_install .
 
 and we get root
 
-![[Pasted image 20261222211301.png]]
+![](<images/Pasted image 20261222211301.png>)
 
 
