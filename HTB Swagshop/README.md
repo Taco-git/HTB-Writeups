@@ -19,16 +19,16 @@ Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
 
 ## Website
 
-![[Pasted image 20261223124522.png]]
+![](<images/Pasted image 20261223124522.png>)
 
 the website looks like its a swagshop for HTB, I want to say this was the old look of the HTB swagshop but im not sure because I wasnt doing HTB back then, that being said doing some enumeration we can use wappalyzer to see that its running a EOL version of Magento.
 
-![[Pasted image 20261223125215.png]]
+![](<images/Pasted image 20261223125215.png>)
 
 
 doing some research we can find that this version has a good amount of CVE's documented
 
-![[Pasted image 20261223125422.png]]
+![](<images/Pasted image 20261223125422.png>)
 
 we can work down the list see which ones are present here and we can leverage.
 
@@ -41,13 +41,13 @@ looking at some poc's available we can see that we first start by accessing the 
 http://swagshop.htb/index.php/admin/Cms_Wysiwyg/directive/index/
 ```
 
-![[Pasted image 20261223125938.png]]
+![](<images/Pasted image 20261223125938.png>)
 
 this exploit has a lot of moving parts but we can attempt to do it manually with burp.
 
 first we want to intercept a request to the url and change it from a GET request  to a POST request.
 
-![[Pasted image 20261223131110.png]]
+![](<images/Pasted image 20261223131110.png>)
 
 now that we have that in our repeater we can move to create our payload
 
@@ -80,15 +80,15 @@ popularity[from]=0&popularity[to]=3&popularity[field_expr]=0);$query
 
 doing this in the terminal is a little weird, if we echo everything, the command will strip all of the quotes inside the sql payload, and we dont want that, what we can do to get a round this is create the query as a variable in our terminal 
 
-![[Pasted image 20261223133105.png]]
+![](<images/Pasted image 20261223133105.png>)
 
 we can then use printf or echo to base64 encoded 
 
-![[Pasted image 20261223133211.png]]
+![](<images/Pasted image 20261223133211.png>)
 
 we can decode it quickly just to make sure it encoded properly and there is nothing missing in our payload
 
-![[Pasted image 20261223133255.png]]
+![](<images/Pasted image 20261223133255.png>)
 
 
 encoded filter:
@@ -115,17 +115,17 @@ forwarded=1
 
 our request would look something like this 
 
-![[Pasted image 20261223134028.png]]
+![](<images/Pasted image 20261223134028.png>)
 
 
 we can send it and look that we get a HTTP 200
 
-![[Pasted image 20261223134036.png]]
+![](<images/Pasted image 20261223134036.png>)
 
 
 and we can test if our admin user is created and get in the admin panel
 
-![[Pasted image 20261223142009.png]]
+![](<images/Pasted image 20261223142009.png>)
 
 
 now we can go back to the list of CVE's and pick another vulnerability. Given that this is a easy rated machines, the usually have us chain 1 to 2 exploit to gain initial foothold, since we already exploited and SQL injection vulnerability and also now that we have access the to the admin panel we can attempt to do CVE-2020-9576 / 9578
@@ -149,7 +149,7 @@ the payload its self looks complicated, I think its doing some sort of deseriali
 
 the install_date we can get it from a exposed xml file in /app/etc/local.xml
 
-![[Pasted image 20261223145046.png]]
+![](<images/Pasted image 20261223145046.png>)
 
 then we modify the script add our creds and the date, and we can run it. the script I pulled from searchsploit has a built in line for poxies so we can have the exploit routed through burp so we can see what its doing, the code is not going to run straight our of the box, its a very outdated exploit, so I had AI help me debug it and fix it and now we can run it and see in burp what its doing
 
@@ -157,22 +157,22 @@ its a series of 5 requests,
 
 Request 1: all its doing is testing the connection
 
-![[Pasted image 20261223150059.png]]
+![](<images/Pasted image 20261223150059.png>)
 
 
 Request 2: once it knows it can reach the website it moves to the log in request with our credentials that we created with the sql injection
 
-![[Pasted image 20261223150232.png]]
+![](<images/Pasted image 20261223150232.png>)
 
 Request 3 and 4 are just the web redirect when succeful login, and redirect to the dashboard, nothing interesting
 
-![[Pasted image 20261223150526.png]]
+![](<images/Pasted image 20261223150526.png>)
 
-![[Pasted image 20261223150725.png]]
+![](<images/Pasted image 20261223150725.png>)
 
 Request 5: The script requests the Orders chart from the dashboard's AJAX endpoint, using the form key to pass Magento's CSRF check. The response contains an image whose URL points to the tunnel action, with serialized chart data in ga and its signature in h. The script extracts the base URL, including its secret key, so that it can replace both parameters with its own payload.
 
-![[Pasted image 20261223151005.png]]
+![](<images/Pasted image 20261223151005.png>)
 
 Request 6: The final request sends a malicious serialized object to the dashboard's tunnel action. Magento protects the ga parameter with an MD5 hash whose only secret is the installation date, which was exposed in /app/etc/local.xml. Knowing this value, an attacker can sign arbitrary data. Magento then passes the data to unserialize(), triggering a POP chain through Zend_Log, Zend_Log_Writer_Mail and Zend_Config_Writer_Yaml that calls system() with the our command.
 
@@ -183,11 +183,11 @@ and we get a shell as www-data and we move to privesc.
 
 we can find the user in this box haris and grab the user flag from him
 
-![[Pasted image 20261223151427.png]]
+![](<images/Pasted image 20261223151427.png>)
 
 now that we have the user flag we might not need to move laterally to the user to get root, I ran sudo -l on the www-data user and see that we can run vi as root, this is a quick win
 
-![[Pasted image 20261223152958.png]]
+![](<images/Pasted image 20261223152958.png>)
 
 
 this is a super simple exploit, all we have to do is run sudo vi on any file inside /var/www/html/ and  using the !, allows us to run commands from inside vi.
@@ -204,6 +204,6 @@ once the vi opens all we have to do is run:
 
 we drop back out as root and we can grab the flag
 
-![[Pasted image 20261223153217.png]]
+![](<images/Pasted image 20261223153217.png>)
 
 
