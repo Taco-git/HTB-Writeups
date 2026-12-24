@@ -188,7 +188,7 @@ we can run linpeas to help us enumerate the path forward and it actually find so
 
 ![](<images/Pasted image 20261224165221.png>)
 
-we might be able to exploit a setuid exploit to gain access to root, weirdly strings is not present on the box so we cant attempt to read the readable text inside the binary to get a grasp of what it those but we do have execute rights so, we can just run it and we see that see that all it does it back up everything under /var/www/pandora.
+we might be able to exploit a setuid exploit to gain access to root, weirdly strings is not present on the box so we cant attempt to read the readable text inside the binary to get a grasp of what it those but we do have execute rights so, we can just run it and we see that all it does is , it backs up everything under /var/www/pandora.
 
 doing some more research about the exploit it looks like we have to do path injection which is something I've never done before but from watching videos and doing research I think I got a pretty good grasp of what I need to do.
 
@@ -212,7 +212,7 @@ calling the literal path of tar then it would not be exploitable to path injecti
 
 now how do we set up the path injection, simple.
 
-step 1: we create fake tar file in a directory we control and we echo /bin/bash into it.
+step 1: we create a fake tar file in a directory we control and we echo /bin/bash into it.
 
 ```
 echo /bin/bash > tar
@@ -234,7 +234,7 @@ how path injection works, we export the path we want at the very beginning so th
 export PATH=/home/matt:$PATH
 ```
 
-now here is the important part, we need to add the :$PATH add the end so our path appends to the already current path, if we do it without it, it overwrites the entire path and we are essentially doomed because we cant run anyhing. that being said once we export it this is what it will look like
+now here is the important part, we need to add the :$PATH at the end so our path appends to the already current path, if we do it without it, it overwrites the entire path and we are essentially doomed because we cant run anyhing. that being said once we export it this is what it will look like
 
 ![](<images/Pasted image 20261224172343.png>)
 
