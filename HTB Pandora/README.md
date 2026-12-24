@@ -67,15 +67,15 @@ PORT    STATE SERVICE VERSION
 Service Info: Host: pandora
 ```
 
-SNMP is a cool service to enumerate and learn about, we first want to find the community string so we can use snmpwalk and enumerate the service we can use hydra to find this community string, 90% of the time it will be 'public', but I've had experience were the public string only gets us so much and we have to enumerate for a second string that will give us access to more
+SNMP is a cool service to enumerate and learn about, we first want to find the community string so we can use snmpwalk and enumerate the service, we can use hydra to find this community string, 90% of the time it will be 'public', but I've had experience were the public string only gets us so much and we have to enumerate for a second string using tools like SNMP-brute that will give us access to more
 
 ![](<images/Pasted image 20261224143402.png>)
 
-with the public string we can find our target user daniel
+with the public string we can find our target user: daniel
 
 ![](<images/Pasted image 20261224143810.png>)
 
-we can keep scanning if his creds are in plane text somewhere in the long output or we can use SNMP-brute to see if we can find more community strings, and we do find them
+we can keep scanning to check if his creds are in plane text somewhere in the long output or we can use SNMP-brute to see if we can find more community strings. after scanning the output we do find them
 
 ![](<images/Pasted image 20261224144128.png>)
 
@@ -88,7 +88,7 @@ since we dont have a login page on the web we can try the credentials over SSH a
 
 ![](<images/Pasted image 20261224144300.png>)
 
-we dont get the flag yet but we do see that we got a second user 'Matt', so we attempt to move laterally to him, doing some enumeration we can find there is a Pandora FMS website running internally, this web is running a postgress DB but no creds yet, we can use SSH to portward the web and access it from our machine. something very interesting that I didnt know what it looked like happens here, I knew that one single port running apache in this case could run in multiple network interfaces, but at first when I was doing this box, I didn't that it would show up in ss as:
+we dont get the flag yet but we do see that we got a second user 'Matt', so we attempt to move laterally to him, doing some enumeration we can find there is a Pandora FMS website running internally, this web is running a postgress DB but no creds yet, but we can use SSH to portward the web and access it from our machine. something very interesting that I didnt know what it looked like happens here, I knew that one single port running apache in this case could run in multiple network interfaces, but at first when I was doing this box, I didn't know that it would show up in ss as:
 
 ```
 '*:80' 
