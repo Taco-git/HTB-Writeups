@@ -178,7 +178,7 @@ this is more preferance but I upgraded my shell to a ssh connection to go for pr
 
 # Privesc
 
-doing some enumeration for privesc we can actually see how SNMP leaked daniles credentials
+doing some enumeration for privesc we can actually see how SNMP leaked daniels credentials
 
 ![](<images/Pasted image 20261224164307.png>)
 
